@@ -1,0 +1,10 @@
+# Core dependencies for hallucination detection
+langfuse>=4.0.0
+requests>=2.31.0
+
+# Optional: For LLM-as-judge layer (Layer 4)
+openai>=1.0.0
+
+# Optional: For local development only (loads .env file)
+# Not needed in CI/CD environments
+python-dotenv>=1.0.0
