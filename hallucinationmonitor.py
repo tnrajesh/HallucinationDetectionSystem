@@ -632,7 +632,10 @@ def main():
     # Initialize
     # Ensure LANGFUSE_HOST has protocol prefix
     # Note: Langfuse SDK reads LANGFUSE_HOST env var directly, so we need to fix it in the environment
-    langfuse_host = os.getenv("LANGFUSE_HOST") or "https://cloud.langfuse.com"
+    raw_host = os.getenv("LANGFUSE_HOST")
+    print(f"🔍 DEBUG: Raw LANGFUSE_HOST from env = {repr(raw_host)}")
+    
+    langfuse_host = raw_host or "https://cloud.langfuse.com"
     if langfuse_host and not langfuse_host.startswith(("http://", "https://")):
         langfuse_host = f"https://{langfuse_host}"
     
@@ -640,7 +643,7 @@ def main():
     os.environ["LANGFUSE_HOST"] = langfuse_host
     
     # Debug: Print what we're using (remove after debugging)
-    print(f"🔍 DEBUG: Using LANGFUSE_HOST = '{langfuse_host}'")
+    print(f"🔍 DEBUG: Corrected LANGFUSE_HOST = {repr(langfuse_host)}")
     print(f"🔍 DEBUG: LANGFUSE_PUBLIC_KEY set = {bool(os.getenv('LANGFUSE_PUBLIC_KEY'))}")
     print(f"🔍 DEBUG: LANGFUSE_SECRET_KEY set = {bool(os.getenv('LANGFUSE_SECRET_KEY'))}")
     
@@ -653,7 +656,15 @@ def main():
     # Check if Langfuse is properly configured
     detector = MultiLayerHallucinationDetector(enable_llm_judge=args.enable_llm_judge)
     
-    if not langfuse.auth_check():
+    try:
+        auth_success = langfuse.auth_check()
+    except Exception as e:
+        print(f"⚠️  Langfuse auth_check failed with error: {str(e)}")
+        print(f"⚠️  This might be due to LANGFUSE_HOST configuration issue.")
+        print(f"⚠️  Continuing without Langfuse (no traces will be fetched).")
+        auth_success = False
+    
+    if not auth_success:
         print("⚠️  Authentication error: Langfuse client initialized without valid credentials.")
         print("   Provide LANGFUSE_PUBLIC_KEY and LANGFUSE_SECRET_KEY environment variables.")
         print("   Client will continue but trace fetching is disabled.")
