@@ -41,8 +41,10 @@ Hallucinations Detected: 3 (4.92%)
 Runs daily at 9 AM UTC. Add these secrets:
 - `LANGFUSE_PUBLIC_KEY`
 - `LANGFUSE_SECRET_KEY`  
-- `LANGFUSE_HOST`
+- `LANGFUSE_HOST` (e.g., `https://cloud.langfuse.com` or just `cloud.langfuse.com`)
 - `OPENAI_API_KEY` (optional, for Layer 4)
+
+**Note**: The script automatically adds `https://` to `LANGFUSE_HOST` if it's missing, so you can set it as either `cloud.langfuse.com` or `https://cloud.langfuse.com`.
 
 ## Known Issues
 
@@ -50,6 +52,32 @@ Runs daily at 9 AM UTC. Add these secrets:
 - LLM judge costs ~$0.02/trace (why it's optional)
 - **Multi-turn limitation**: Layer 1 checks if ANY tools were called in the entire conversation. If turn 1 uses tools but turn 2 hallucinates, Layer 1 won't flag it (but Layer 2 data matching will). Could be more precise by analyzing per-turn.
 - v2 API migration was painful (Langfuse deprecated v3 in Nov 2026)
+
+## Troubleshooting
+
+### "Request URL is missing an 'http://' or 'https://' protocol"
+
+This happens when `LANGFUSE_HOST` environment variable is set without a protocol prefix. The script now automatically adds `https://` if missing, but you can also fix it by setting the full URL:
+
+```bash
+# In GitHub Secrets or .env
+LANGFUSE_HOST=https://cloud.langfuse.com  # ✓ Correct
+# or
+LANGFUSE_HOST=cloud.langfuse.com          # ✓ Also works now (auto-fixed)
+```
+
+### "Authentication error: Langfuse client initialized without valid credentials"
+
+Make sure all three environment variables are set:
+- `LANGFUSE_PUBLIC_KEY`
+- `LANGFUSE_SECRET_KEY`
+- `LANGFUSE_HOST`
+
+### No traces found
+
+- Check the `--hours` parameter (default: 24)
+- Verify traces exist in Langfuse dashboard
+- Ensure your agent is properly instrumented with Langfuse
 
 ## Why These Layers?
 

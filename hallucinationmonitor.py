@@ -562,12 +562,15 @@ def fetch_traces_from_langfuse(langfuse: Langfuse, from_timestamp: datetime, lim
         secret_key = os.getenv("LANGFUSE_SECRET_KEY")
         host = os.getenv("LANGFUSE_HOST", "https://cloud.langfuse.com")
         
+        # Ensure host has protocol prefix
+        if host and not host.startswith(("http://", "https://")):
+            host = f"https://{host}"
+        
         if not public_key or not secret_key:
             print("⚠️  Langfuse credentials not found in environment variables.")
             return []
         
         # Langfuse v2 API endpoint for observations (replaces traces API)
-        # Keep the host as-is (cloud.langfuse.com or us.cloud.langfuse.com)
         url = f"{host}/api/public/v2/observations"
         
         # Parameters - use fromStartTime as per v2 API
@@ -624,10 +627,15 @@ def main():
     args = parser.parse_args()
     
     # Initialize
+    # Ensure LANGFUSE_HOST has protocol prefix
+    langfuse_host = os.getenv("LANGFUSE_HOST", "https://cloud.langfuse.com")
+    if langfuse_host and not langfuse_host.startswith(("http://", "https://")):
+        langfuse_host = f"https://{langfuse_host}"
+    
     langfuse = Langfuse(
         public_key=os.getenv("LANGFUSE_PUBLIC_KEY"),
         secret_key=os.getenv("LANGFUSE_SECRET_KEY"),
-        host=os.getenv("LANGFUSE_HOST", "https://cloud.langfuse.com")
+        host=langfuse_host
     )
     
     # Check if Langfuse is properly configured
