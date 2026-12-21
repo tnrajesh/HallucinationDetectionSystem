@@ -560,7 +560,7 @@ def fetch_traces_from_langfuse(langfuse: Langfuse, from_timestamp: datetime, lim
         # Get credentials from environment (Langfuse SDK doesn't expose them)
         public_key = os.getenv("LANGFUSE_PUBLIC_KEY")
         secret_key = os.getenv("LANGFUSE_SECRET_KEY")
-        host = os.getenv("LANGFUSE_HOST", "https://cloud.langfuse.com")
+        host = os.getenv("LANGFUSE_HOST") or "https://cloud.langfuse.com"
         
         # Ensure host has protocol prefix
         if host and not host.startswith(("http://", "https://")):
@@ -628,7 +628,7 @@ def main():
     
     # Initialize
     # Ensure LANGFUSE_HOST has protocol prefix
-    langfuse_host = os.getenv("LANGFUSE_HOST", "https://cloud.langfuse.com")
+    langfuse_host = os.getenv("LANGFUSE_HOST") or "https://cloud.langfuse.com"
     if langfuse_host and not langfuse_host.startswith(("http://", "https://")):
         langfuse_host = f"https://{langfuse_host}"
     
