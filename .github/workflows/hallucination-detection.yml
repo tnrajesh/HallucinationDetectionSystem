@@ -6,6 +6,11 @@ on:
     - cron: '0 9 * * *'
   workflow_dispatch: # Allow manual trigger
 
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
 jobs:
   detect-hallucinations:
     runs-on: ubuntu-latest
