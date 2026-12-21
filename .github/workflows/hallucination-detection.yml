@@ -26,10 +26,23 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
+          pip install -r requirements-dev.txt
       
-      - name: Run hallucination detection
+      - name: Run hallucination detection with Allure
+        id: test_run
+        continue-on-error: true
         env:
           # Set these as GitHub Secrets in your repository settings
+          LANGFUSE_PUBLIC_KEY: ${{ secrets.LANGFUSE_PUBLIC_KEY }}
+          LANGFUSE_SECRET_KEY: ${{ secrets.LANGFUSE_SECRET_KEY }}
+          LANGFUSE_HOST: ${{ secrets.LANGFUSE_HOST }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          # Run tests with pytest and generate Allure results
+          pytest test_*.py --alluredir=allure-results --tb=short -v || echo "TESTS_FAILED=true" >> $GITHUB_ENV
+      
+      - name: Run hallucination monitor
+        env:
           LANGFUSE_PUBLIC_KEY: ${{ secrets.LANGFUSE_PUBLIC_KEY }}
           LANGFUSE_SECRET_KEY: ${{ secrets.LANGFUSE_SECRET_KEY }}
           LANGFUSE_HOST: ${{ secrets.LANGFUSE_HOST }}
@@ -46,3 +59,154 @@ jobs:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: |
           python hallucinationmonitor.py --hours 24 --enable-llm-judge
+      
+      - name: Get Allure history
+        uses: actions/checkout@v4
+        if: always()
+        continue-on-error: true
+        with:
+          ref: gh-pages
+          path: gh-pages
+      
+      - name: Copy Allure history
+        if: always()
+        continue-on-error: true
+        run: |
+          if [ -d "gh-pages/allure-history" ]; then
+            cp -r gh-pages/allure-history allure-results/history
+          fi
+      
+      - name: Generate Allure Report
+        uses: simple-elf/allure-report-action@master
+        if: always()
+        with:
+          allure_results: allure-results
+          allure_history: allure-history
+          keep_reports: 20
+      
+      - name: Extract test summary
+        if: always()
+        id: test_summary
+        run: |
+          # Parse Allure results to get summary
+          TOTAL=$(find allure-results -name "*-result.json" | wc -l)
+          PASSED=$(grep -r '"status":"passed"' allure-results --include="*-result.json" | wc -l)
+          FAILED=$(grep -r '"status":"failed"' allure-results --include="*-result.json" | wc -l)
+          BROKEN=$(grep -r '"status":"broken"' allure-results --include="*-result.json" | wc -l)
+          
+          echo "total=$TOTAL" >> $GITHUB_OUTPUT
+          echo "passed=$PASSED" >> $GITHUB_OUTPUT
+          echo "failed=$FAILED" >> $GITHUB_OUTPUT
+          echo "broken=$BROKEN" >> $GITHUB_OUTPUT
+          
+          # Determine status emoji
+          if [ "$FAILED" -eq "0" ] && [ "$BROKEN" -eq "0" ]; then
+            echo "status_emoji=✅" >> $GITHUB_OUTPUT
+            echo "status_text=All Tests Passed" >> $GITHUB_OUTPUT
+          else
+            echo "status_emoji=❌" >> $GITHUB_OUTPUT
+            echo "status_text=Tests Failed" >> $GITHUB_OUTPUT
+          fi
+      
+      - name: Deploy report to GitHub Pages
+        if: always()
+        uses: peaceiris/actions-gh-pages@v3
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: allure-history
+      
+      - name: Send email notification
+        if: always()
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: smtp.gmail.com
+          server_port: 587
+          username: ${{ secrets.EMAIL_USERNAME }}
+          password: ${{ secrets.EMAIL_PASSWORD }}
+          subject: "${{ steps.test_summary.outputs.status_emoji }} Hallucination Detection Report - ${{ github.run_number }}"
+          to: ${{ secrets.EMAIL_TO }}
+          from: Hallucination Detection System
+          html_body: |
+            <!DOCTYPE html>
+            <html>
+            <head>
+              <style>
+                body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+                .header { background-color: #4CAF50; color: white; padding: 20px; text-align: center; }
+                .header.failed { background-color: #f44336; }
+                .content { padding: 20px; }
+                .summary { background-color: #f9f9f9; border-left: 4px solid #4CAF50; padding: 15px; margin: 20px 0; }
+                .summary.failed { border-left-color: #f44336; }
+                .stats { display: flex; justify-content: space-around; margin: 20px 0; }
+                .stat { text-align: center; padding: 15px; }
+                .stat-value { font-size: 32px; font-weight: bold; }
+                .stat-label { font-size: 14px; color: #666; }
+                .passed { color: #4CAF50; }
+                .failed { color: #f44336; }
+                .broken { color: #ff9800; }
+                .button { background-color: #4CAF50; color: white; padding: 12px 24px; text-decoration: none; border-radius: 4px; display: inline-block; margin: 10px 0; }
+                .footer { background-color: #f1f1f1; padding: 15px; text-align: center; font-size: 12px; color: #666; }
+              </style>
+            </head>
+            <body>
+              <div class="header${{ steps.test_summary.outputs.failed != '0' && ' failed' || '' }}">
+                <h1>${{ steps.test_summary.outputs.status_emoji }} Hallucination Detection Report</h1>
+                <p>Run #${{ github.run_number }} - ${{ github.event_name }}</p>
+              </div>
+              
+              <div class="content">
+                <h2>Test Execution Summary</h2>
+                
+                <div class="summary${{ steps.test_summary.outputs.failed != '0' && ' failed' || '' }}">
+                  <strong>Status:</strong> ${{ steps.test_summary.outputs.status_text }}
+                </div>
+                
+                <div class="stats">
+                  <div class="stat">
+                    <div class="stat-value">${{ steps.test_summary.outputs.total }}</div>
+                    <div class="stat-label">Total Tests</div>
+                  </div>
+                  <div class="stat">
+                    <div class="stat-value passed">${{ steps.test_summary.outputs.passed }}</div>
+                    <div class="stat-label">Passed</div>
+                  </div>
+                  <div class="stat">
+                    <div class="stat-value failed">${{ steps.test_summary.outputs.failed }}</div>
+                    <div class="stat-label">Failed</div>
+                  </div>
+                  <div class="stat">
+                    <div class="stat-value broken">${{ steps.test_summary.outputs.broken }}</div>
+                    <div class="stat-label">Broken</div>
+                  </div>
+                </div>
+                
+                <h3>📊 Detailed Report</h3>
+                <p>View the complete Allure report with detailed test results, timelines, and analytics:</p>
+                <a href="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/${{ github.run_number }}" class="button">
+                  View Full Allure Report
+                </a>
+                
+                <h3>📝 Run Details</h3>
+                <ul>
+                  <li><strong>Repository:</strong> ${{ github.repository }}</li>
+                  <li><strong>Branch:</strong> ${{ github.ref_name }}</li>
+                  <li><strong>Commit:</strong> ${{ github.sha }}</li>
+                  <li><strong>Triggered by:</strong> ${{ github.actor }}</li>
+                  <li><strong>Run ID:</strong> ${{ github.run_id }}</li>
+                  <li><strong>Timestamp:</strong> ${{ github.event.head_commit.timestamp }}</li>
+                </ul>
+                
+                <p>
+                  <a href="https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}">
+                    View GitHub Actions Run
+                  </a>
+                </p>
+              </div>
+              
+              <div class="footer">
+                <p>This is an automated message from Hallucination Detection System</p>
+                <p>© ${{ github.repository }}</p>
+              </div>
+            </body>
+            </html>

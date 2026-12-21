@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hallucination Detection Report</title>
+  <style>
+    body { 
+      font-family: Arial, sans-serif; 
+      line-height: 1.6; 
+      color: #333; 
+      margin: 0;
+      padding: 0;
+      background-color: #f4f4f4;
+    }
+    .container {
+      max-width: 600px;
+      margin: 20px auto;
+      background-color: #ffffff;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .header { 
+      background-color: #4CAF50; 
+      color: white; 
+      padding: 30px 20px; 
+      text-align: center; 
+    }
+    .header.failed { 
+      background-color: #f44336; 
+    }
+    .header h1 {
+      margin: 0 0 10px 0;
+      font-size: 24px;
+    }
+    .header p {
+      margin: 5px 0;
+      font-size: 14px;
+      opacity: 0.9;
+    }
+    .content { 
+      padding: 30px 20px; 
+    }
+    .summary { 
+      background-color: #f9f9f9; 
+      border-left: 4px solid #4CAF50; 
+      padding: 15px; 
+      margin: 20px 0; 
+    }
+    .summary.failed { 
+      border-left-color: #f44336; 
+    }
+    .stats { 
+      display: flex; 
+      justify-content: space-around; 
+      margin: 30px 0;
+      text-align: center;
+    }
+    .stat { 
+      flex: 1;
+      padding: 15px; 
+    }
+    .stat-value { 
+      font-size: 36px; 
+      font-weight: bold; 
+      margin-bottom: 5px;
+    }
+    .stat-label { 
+      font-size: 14px; 
+      color: #666; 
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .passed { color: #4CAF50; }
+    .failed { color: #f44336; }
+    .broken { color: #ff9800; }
+    .total { color: #2196F3; }
+    
+    .button { 
+      background-color: #4CAF50; 
+      color: white; 
+      padding: 14px 28px; 
+      text-decoration: none; 
+      border-radius: 4px; 
+      display: inline-block; 
+      margin: 15px 0; 
+      font-weight: bold;
+      transition: background-color 0.3s;
+    }
+    .button:hover {
+      background-color: #45a049;
+    }
+    
+    .section-title {
+      font-size: 18px;
+      font-weight: bold;
+      margin: 25px 0 15px 0;
+      color: #2c3e50;
+      border-bottom: 2px solid #4CAF50;
+      padding-bottom: 5px;
+    }
+    
+    .details-list {
+      list-style: none;
+      padding: 0;
+      margin: 15px 0;
+    }
+    .details-list li {
+      padding: 8px 0;
+      border-bottom: 1px solid #eee;
+    }
+    .details-list li:last-child {
+      border-bottom: none;
+    }
+    .details-list strong {
+      color: #2c3e50;
+      min-width: 120px;
+      display: inline-block;
+    }
+    
+    .link-button {
+      display: inline-block;
+      padding: 10px 20px;
+      margin: 5px;
+      background-color: #2196F3;
+      color: white;
+      text-decoration: none;
+      border-radius: 3px;
+      font-size: 14px;
+    }
+    
+    .footer { 
+      background-color: #f1f1f1; 
+      padding: 20px; 
+      text-align: center; 
+      font-size: 12px; 
+      color: #666; 
+      border-top: 1px solid #ddd;
+    }
+    .footer p {
+      margin: 5px 0;
+    }
+    
+    @media only screen and (max-width: 600px) {
+      .stats {
+        flex-wrap: wrap;
+      }
+      .stat {
+        flex-basis: 50%;
+        margin-bottom: 20px;
+      }
+      .container {
+        margin: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- EXAMPLE 1: SUCCESS -->
+    <div class="header">
+      <h1>✅ Hallucination Detection Report</h1>
+      <p>Run #42 - scheduled</p>
+      <p>December 15, 2024 at 09:00 UTC</p>
+    </div>
+    
+    <div class="content">
+      <h2>Test Execution Summary</h2>
+      
+      <div class="summary">
+        <strong>Status:</strong> ✅ All Tests Passed
+      </div>
+      
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-value total">15</div>
+          <div class="stat-label">Total Tests</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value passed">15</div>
+          <div class="stat-label">Passed</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value failed">0</div>
+          <div class="stat-label">Failed</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value broken">0</div>
+          <div class="stat-label">Broken</div>
+        </div>
+      </div>
+      
+      <div class="section-title">📊 Detailed Report</div>
+      <p>View the complete Allure report with detailed test results, timelines, and analytics:</p>
+      <center>
+        <a href="https://yourusername.github.io/HallucinationDetectionSystem/42/" class="button">
+          View Full Allure Report
+        </a>
+      </center>
+      
+      <div class="section-title">📝 Run Details</div>
+      <ul class="details-list">
+        <li><strong>Repository:</strong> yourusername/HallucinationDetectionSystem</li>
+        <li><strong>Branch:</strong> main</li>
+        <li><strong>Commit:</strong> abc123def456</li>
+        <li><strong>Triggered by:</strong> github-actions</li>
+        <li><strong>Run ID:</strong> 1234567890</li>
+        <li><strong>Timestamp:</strong> 2024-12-15T09:00:00Z</li>
+      </ul>
+      
+      <p style="margin-top: 20px;">
+        <a href="https://github.com/yourusername/HallucinationDetectionSystem/actions/runs/1234567890" class="link-button">
+          View GitHub Actions Run →
+        </a>
+      </p>
+    </div>
+    
+    <div class="footer">
+      <p><strong>Hallucination Detection System</strong></p>
+      <p>This is an automated message sent after each test run</p>
+      <p>© 2024 yourusername/HallucinationDetectionSystem</p>
+    </div>
+  </div>
+
+  <div style="height: 40px;"></div>
+
+  <!-- EXAMPLE 2: FAILURE -->
+  <div class="container">
+    <div class="header failed">
+      <h1>❌ Hallucination Detection Report</h1>
+      <p>Run #43 - workflow_dispatch</p>
+      <p>December 15, 2024 at 14:30 UTC</p>
+    </div>
+    
+    <div class="content">
+      <h2>Test Execution Summary</h2>
+      
+      <div class="summary failed">
+        <strong>Status:</strong> ❌ Tests Failed
+      </div>
+      
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-value total">15</div>
+          <div class="stat-label">Total Tests</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value passed">12</div>
+          <div class="stat-label">Passed</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value failed">2</div>
+          <div class="stat-label">Failed</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value broken">1</div>
+          <div class="stat-label">Broken</div>
+        </div>
+      </div>
+      
+      <div class="section-title">📊 Detailed Report</div>
+      <p>View the complete Allure report to investigate failures:</p>
+      <center>
+        <a href="https://yourusername.github.io/HallucinationDetectionSystem/43/" class="button">
+          View Full Allure Report
+        </a>
+      </center>
+      
+      <div class="section-title">📝 Run Details</div>
+      <ul class="details-list">
+        <li><strong>Repository:</strong> yourusername/HallucinationDetectionSystem</li>
+        <li><strong>Branch:</strong> main</li>
+        <li><strong>Commit:</strong> xyz789abc012</li>
+        <li><strong>Triggered by:</strong> john-doe</li>
+        <li><strong>Run ID:</strong> 1234567891</li>
+        <li><strong>Timestamp:</strong> 2024-12-15T14:30:00Z</li>
+      </ul>
+      
+      <p style="margin-top: 20px;">
+        <a href="https://github.com/yourusername/HallucinationDetectionSystem/actions/runs/1234567891" class="link-button">
+          View GitHub Actions Run →
+        </a>
+      </p>
+    </div>
+    
+    <div class="footer">
+      <p><strong>Hallucination Detection System</strong></p>
+      <p>This is an automated message sent after each test run</p>
+      <p>© 2024 yourusername/HallucinationDetectionSystem</p>
+    </div>
+  </div>
+
+  <div style="height: 40px; background-color: #f4f4f4; padding: 20px; text-align: center; color: #666;">
+    <p><strong>Note:</strong> This is a preview of the email template.</p>
+    <p>Actual emails will contain live data from your test runs.</p>
+    <p>Open this file in a web browser to see how it will look.</p>
+  </div>
+
+</body>
+</html>
