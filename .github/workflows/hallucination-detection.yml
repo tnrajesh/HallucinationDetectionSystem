@@ -16,6 +16,9 @@ jobs:
   detect-hallucinations:
     runs-on: ubuntu-latest
     
+    env:
+      ACTIONS_RUNNER_FORCE_NODE_20: false
+    
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
