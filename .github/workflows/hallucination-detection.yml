@@ -41,7 +41,7 @@ jobs:
           LANGFUSE_HOST: ${{ secrets.LANGFUSE_HOST }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: |
-          python hallucinationmonitor.py --hours 240
+          python hallucinationmonitor.py --hours 720
       
       - name: Run with LLM judge (optional, more expensive)
         if: github.event_name == 'workflow_dispatch'
@@ -51,4 +51,4 @@ jobs:
           LANGFUSE_HOST: ${{ secrets.LANGFUSE_HOST }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: |
-          python hallucinationmonitor.py --hours 240 --enable-llm-judge
+          python hallucinationmonitor.py --hours 720 --enable-llm-judge
