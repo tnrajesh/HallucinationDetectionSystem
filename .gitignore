@@ -51,11 +51,10 @@ allure-results/
 allure-history/
 allure-report/
 
-# Interview/Career Documents (local only, not for GitHub)
+# Career/Interview Materials (local only, not for GitHub)
+career/
 INTERVIEW_GUIDE.md
 INTERVIEW_PREP_README.md
 PORTFOLIO_ASSESSMENT.md
 RESUME_SUMMARY.md
 LINKEDIN_SUMMARY.md
-interview/
-career/
