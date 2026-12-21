@@ -65,17 +65,20 @@ Hallucinations Detected: 3 (4.92%)
 
 ```
 HallucinationDetectionSystem/
-├── 📄 README.md              ← You are here
+├── 📄 README.md                        ← You are here
+├── 📄 REPOSITORY_STRUCTURE.md          Complete navigation guide
 │
 ├── 🔧 Core System
-│   ├── hallucinationmonitor.py    (851 lines - main detection system)
-│   ├── requirements.txt
-│   ├── requirements-dev.txt
-│   └── .env.example
+│   ├── hallucinationmonitor.py         851 lines - main detection system
+│   ├── requirements.txt                Production dependencies
+│   ├── requirements-dev.txt            Development dependencies
+│   └── .env.example                    Environment template
 │
 ├── 🧪 Tests
 │   ├── test_allure_example.py
 │   ├── test_layer2_fix.py
+│   ├── test_layer2_refusal.py
+│   ├── test_layer2_valid_case.py
 │   ├── test_tool_detection.py
 │   └── run_all_tests.py
 │
@@ -83,17 +86,19 @@ HallucinationDetectionSystem/
 │   └── .github/workflows/
 │       └── hallucination-detection.yml
 │
-└── 📚 Documentation
-    ├── setup/              Setup & configuration guides
-    │   ├── QUICKSTART.md   (5-minute setup)
-    │   ├── SETUP.md        (Complete guide)
-    │   └── DEPENDENCIES.md (Dependency management)
+└── 📚 docs/                            All documentation
+    ├── README.md                       Documentation index
     │
-    ├── guides/             Technical guides
-    │   └── ALLURE.md       (Test reports & email)
+    ├── setup/                          Setup & configuration
+    │   ├── QUICKSTART.md               5-minute setup
+    │   ├── SETUP.md                    Complete guide
+    │   └── DEPENDENCIES.md             Dependency management
     │
-    └── reference/          Reference materials
-        ├── CHANGELOG.md
+    ├── guides/                         Technical guides
+    │   └── ALLURE.md                   Test reports & email
+    │
+    └── reference/                      Reference materials
+        ├── CHANGELOG.md                Version history
         └── DOCUMENTATION_CLEANUP_SUMMARY.md
 ```
 
