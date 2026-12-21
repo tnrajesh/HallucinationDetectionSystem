@@ -512,36 +512,46 @@ class MultiLayerHallucinationDetector:
         """Extract tool calls from trace (handles both dict and object formats)."""
         # All possible tool names that the agent can call
         # Including both simple names and prefixed variants (e.g., 'tool:backtest')
-        TOOL_NAMES = {
+        TOOL_KEYWORDS = {
             # Data retrieval tools
             'price', 'indicators', 'analyze', 'fundamentals', 'history',
             # Analysis tools
             'backtest', 'screen', 'forex', 'options', 'futures', 'ensemble',
             # Educational tool
             'general',
-            # Prefixed variants (module:tool format)
-            'tool:price', 'tool:indicators', 'tool:analyze', 'tool:fundamentals',
-            'tool:backtest', 'tool:screen', 'tool:forex', 'tool:options',
-            'tool:futures', 'tool:ensemble', 'tool:general'
+            # Data source tools (may be prefixed with module name)
+            'yfinance', 'vectorbt', 'backtester'
         }
+        
+        def is_tool_call(obs_type: str, obs_name: str) -> bool:
+            """Check if an observation is a tool call."""
+            # Must be TOOL or SPAN type
+            if obs_type not in ('TOOL', 'SPAN'):
+                return False
+            
+            # Skip internal agent steps (CHAIN, GENERATION types already filtered above)
+            if not obs_name:
+                return False
+            
+            # Check if name contains any tool keyword
+            obs_name_lower = obs_name.lower()
+            for keyword in TOOL_KEYWORDS:
+                if keyword in obs_name_lower:
+                    return True
+            
+            return False
         
         # Handle dict format from v2 API
         if isinstance(trace, dict):
             observations = trace.get('observations', [])
             tool_calls = []
             for obs in observations:
-                obs_type = obs.get('type')
-                obs_name = obs.get('name', '')
-                
-                # Check if it's a TOOL or SPAN type with a recognized tool name
-                if obs_type in ('TOOL', 'SPAN'):
-                    # Match exact name or check if name contains a tool keyword
-                    if obs_name in TOOL_NAMES or any(tool in obs_name for tool in TOOL_NAMES):
-                        tool_calls.append({
-                            'name': obs_name,
-                            'input': obs.get('input'),
-                            'output': obs.get('output'),
-                        })
+                if is_tool_call(obs.get('type', ''), obs.get('name', '')):
+                    tool_calls.append({
+                        'name': obs.get('name'),
+                        'input': obs.get('input'),
+                        'output': obs.get('output'),
+                    })
             return tool_calls
         
         # Handle object format
@@ -550,18 +560,12 @@ class MultiLayerHallucinationDetector:
         
         tool_calls = []
         for obs in trace.observations:
-            obs_type = getattr(obs, 'type', None)
-            obs_name = getattr(obs, 'name', '')
-            
-            # Check if it's a TOOL or SPAN type with a recognized tool name
-            if obs_type in ('TOOL', 'SPAN'):
-                # Match exact name or check if name contains a tool keyword
-                if obs_name in TOOL_NAMES or any(tool in obs_name for tool in TOOL_NAMES):
-                    tool_calls.append({
-                        'name': obs_name,
-                        'input': getattr(obs, 'input', None),
-                        'output': getattr(obs, 'output', None),
-                    })
+            if is_tool_call(getattr(obs, 'type', ''), getattr(obs, 'name', '')):
+                tool_calls.append({
+                    'name': getattr(obs, 'name', None),
+                    'input': getattr(obs, 'input', None),
+                    'output': getattr(obs, 'output', None),
+                })
         
         return tool_calls
 
