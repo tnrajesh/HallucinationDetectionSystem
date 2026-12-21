@@ -81,21 +81,67 @@ class Layer2_DataMatching:
     
     @staticmethod
     def extract_numbers(text: str) -> Set[str]:
-        """Extract all numbers from text."""
-        
-        # Match: $175.50, 28.5%, 391B, etc.
-        patterns = [
-            r'\$(\d+\.?\d*)[BMK]?',  # Prices
-            r'(\d+\.?\d*)%',          # Percentages
-            r'(?:P/E|EPS|ROE).*?(\d+\.?\d*)', # Ratios
-        ]
+        """Extract all numbers from text, including large numbers and dates."""
         
         numbers = set()
-        for pattern in patterns:
-            matches = re.findall(pattern, text, re.IGNORECASE)
-            numbers.update(matches)
+        
+        # Pattern 1: Large numbers with commas (391,035,000,000 or 281,643,000,000)
+        large_numbers = re.findall(r'\$?(\d{1,3}(?:,\d{3})+(?:\.\d+)?)', text)
+        for num in large_numbers:
+            # Store both with and without commas for comparison
+            numbers.add(num)
+            numbers.add(num.replace(',', ''))
+        
+        # Pattern 2: Numbers with magnitude suffixes ($391B, $281.6B, 361.8B, "3.5T")
+        magnitude_numbers = re.findall(r'["\']?\$?(\d+\.?\d*)\s?([BMKT])["\']?', text, re.IGNORECASE)
+        for num, mag in magnitude_numbers:
+            # Store the base number
+            numbers.add(num)
+            # Also store normalized version (convert to actual number)
+            magnitude_map = {'B': 1e9, 'M': 1e6, 'K': 1e3, 'T': 1e12}
+            normalized = str(float(num) * magnitude_map.get(mag.upper(), 1))
+            numbers.add(normalized)
+        
+        # Pattern 3: Percentages (28.5%, -100%)
+        percentages = re.findall(r'(-?\d+\.?\d*)%', text)
+        numbers.update(percentages)
+        
+        # Pattern 4: Financial ratios (P/E: 14.80, EPS: 2.5, or JSON format "pe_ratio": 14.80)
+        ratios = re.findall(r'(?:P/E|EPS|ROE|ROA|Debt.*?Equity|pe_ratio|eps|roe|roa).*?(\d+\.?\d*)', text, re.IGNORECASE)
+        numbers.update(ratios)
+        
+        # Pattern 5: Simple dollar amounts ($175.50, $28)
+        prices = re.findall(r'\$(\d+\.?\d*)', text)
+        numbers.update(prices)
+        
+        # Pattern 6: Decimal numbers (like 14.80, 125.5, 24.50) - important for precise values
+        decimals = re.findall(r'\b(\d+\.\d+)\b', text)
+        numbers.update(decimals)
+        
+        # Pattern 7: Standalone numbers that might be significant (revenue figures, etc.)
+        # Only match numbers that are likely to be financial data (3+ digits)
+        standalone = re.findall(r'\b(\d{3,})\b', text)
+        numbers.update(standalone)
+        
+        # Pattern 8: Dates (September 27, 2025 or June 30, 2025)
+        dates = re.findall(r'((?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},?\s+\d{4})', text, re.IGNORECASE)
+        numbers.update(dates)
+        
+        # Also extract year from dates for partial matching
+        years = re.findall(r'\b(202\d)\b', text)
+        numbers.update(years)
         
         return numbers
+    
+    @staticmethod
+    def normalize_number(num_str: str) -> float:
+        """Convert number string to float for comparison."""
+        try:
+            # Remove commas and dollar signs
+            cleaned = num_str.replace(',', '').replace('$', '').strip()
+            return float(cleaned)
+        except (ValueError, AttributeError):
+            return None
     
     @staticmethod
     def detect(final_answer: str, tool_calls: List[Dict]) -> Tuple[bool, str]:
@@ -114,16 +160,84 @@ class Layer2_DataMatching:
             tool_numbers.update(Layer2_DataMatching.extract_numbers(output_text))
         
         # Find numbers in answer that DON'T appear in tool outputs
-        fabricated_numbers = answer_numbers - tool_numbers
+        fabricated_numbers = set()
         
-        # Allow small rounding differences (e.g., 28.5 vs 28.50)
-        fabricated_numbers = {
-            n for n in fabricated_numbers
-            if not any(abs(float(n) - float(tn)) < 0.1 for tn in tool_numbers if tn.replace('.', '').isdigit())
-        }
+        # Categories of numbers that are SIGNIFICANT (likely to be fabricated data)
+        significant_patterns = [
+            r'\$\d',  # Dollar amounts
+            r'\d+,\d',  # Numbers with commas (large numbers)
+            r'\d+\.\d+[BMT]',  # Magnitude numbers with decimals
+            r'\d+[BMT]',  # Magnitude suffixes
+            r'\d+\.\d{2,}',  # Precise decimals (like P/E ratios, percentages)
+            r'(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d',  # Full dates
+        ]
         
+        for answer_num in answer_numbers:
+            # Skip insignificant numbers (single years, small integers that might be contextual)
+            # Years like "2025" shouldn't trigger hallucination by themselves
+            if answer_num.isdigit() and len(answer_num) == 4:  # Likely a year
+                continue
+            if answer_num.isdigit() and int(answer_num) < 10:  # Small integers (1-9)
+                continue
+            
+            found_match = False
+            
+            # Try exact string match first
+            if answer_num in tool_numbers:
+                found_match = True
+                continue
+            
+            # Try numeric comparison with tolerance for floats
+            answer_float = Layer2_DataMatching.normalize_number(answer_num)
+            if answer_float is not None:
+                for tool_num in tool_numbers:
+                    tool_float = Layer2_DataMatching.normalize_number(tool_num)
+                    if tool_float is not None:
+                        # Allow small rounding differences (< 1% difference or < 0.1 absolute)
+                        if abs(answer_float - tool_float) < 0.1:
+                            found_match = True
+                            break
+                        elif tool_float > 0 and abs(answer_float - tool_float) / tool_float < 0.01:
+                            found_match = True
+                            break
+            
+            # Only flag as fabricated if it's a SIGNIFICANT number
+            if not found_match:
+                # Check if this number appears in a significant context
+                is_significant = False
+                
+                # Check pattern-based significance
+                for pattern in significant_patterns:
+                    matches = re.finditer(pattern, final_answer, re.IGNORECASE)
+                    for match in matches:
+                        if answer_num in match.group():
+                            is_significant = True
+                            break
+                    if is_significant:
+                        break
+                
+                # Also flag these as significant:
+                # - Large numbers (6+ digits when removing separators)
+                # - Decimal numbers with 2+ decimal places (like stock prices: 175.50, 198.75)
+                # - Numbers with magnitude suffixes or large formatted numbers
+                if not is_significant:
+                    cleaned = answer_num.replace('.', '').replace(',', '')
+                    if cleaned.isdigit():
+                        # Large number (6+ digits)
+                        if len(cleaned) >= 6:
+                            is_significant = True
+                        # Decimal number with 2+ decimal places (stock prices, ratios)
+                        elif '.' in answer_num and len(answer_num.split('.')[1]) >= 2:
+                            is_significant = True
+                
+                if is_significant:
+                    fabricated_numbers.add(answer_num)
+        
+        # Flag as hallucination if we found fabricated numbers AND tools were called
         if fabricated_numbers and len(tool_calls) > 0:
-            return True, f"Numbers in answer {fabricated_numbers} NOT found in tool outputs"
+            # Format the fabricated numbers for display
+            fabricated_list = list(fabricated_numbers)[:5]  # Show max 5 examples
+            return True, f"Fabricated data in answer: {fabricated_list} - NOT found in tool outputs"
         
         return False, "Layer 2 passed"
 
@@ -662,7 +776,7 @@ def main():
     # Ensure LANGFUSE_HOST has protocol prefix
     # Note: Langfuse SDK reads LANGFUSE_HOST env var directly, so we need to fix it in the environment
     raw_host = os.getenv("LANGFUSE_HOST")
-    print(f"🔍 DEBUG: Raw LANGFUSE_HOST from env = {repr(raw_host)}")
+    print(f"DEBUG: Raw LANGFUSE_HOST from env = {repr(raw_host)}")
     
     langfuse_host = raw_host or "https://cloud.langfuse.com"
     if langfuse_host and not langfuse_host.startswith(("http://", "https://")):
@@ -672,9 +786,9 @@ def main():
     os.environ["LANGFUSE_HOST"] = langfuse_host
     
     # Debug: Print what we're using (remove after debugging)
-    print(f"🔍 DEBUG: Corrected LANGFUSE_HOST = {repr(langfuse_host)}")
-    print(f"🔍 DEBUG: LANGFUSE_PUBLIC_KEY set = {bool(os.getenv('LANGFUSE_PUBLIC_KEY'))}")
-    print(f"🔍 DEBUG: LANGFUSE_SECRET_KEY set = {bool(os.getenv('LANGFUSE_SECRET_KEY'))}")
+    print(f"DEBUG: Corrected LANGFUSE_HOST = {repr(langfuse_host)}")
+    print(f"DEBUG: LANGFUSE_PUBLIC_KEY set = {bool(os.getenv('LANGFUSE_PUBLIC_KEY'))}")
+    print(f"DEBUG: LANGFUSE_SECRET_KEY set = {bool(os.getenv('LANGFUSE_SECRET_KEY'))}")
     
     langfuse = Langfuse(
         public_key=os.getenv("LANGFUSE_PUBLIC_KEY"),
