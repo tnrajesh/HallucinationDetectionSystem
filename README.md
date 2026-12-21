@@ -83,31 +83,18 @@ HallucinationDetectionSystem/
 │   └── .github/workflows/
 │       └── hallucination-detection.yml
 │
-├── 📚 Documentation
-│   ├── setup/              Setup & configuration guides
-│   │   ├── QUICKSTART.md   (5-minute setup)
-│   │   ├── SETUP.md        (Complete guide)
-│   │   └── DEPENDENCIES.md (Dependency management)
-│   │
-│   ├── guides/             Technical guides
-│   │   └── ALLURE.md       (Test reports & email)
-│   │
-│   └── reference/          Reference materials
-│       ├── CHANGELOG.md
-│       └── DOCUMENTATION_CLEANUP_SUMMARY.md
-│
-└── 💼 Career Materials (Local only, gitignored)
-    ├── INTERVIEW_PREP_README.md    (Start here!)
-    ├── PORTFOLIO_ASSESSMENT.md     (Is this good for portfolio?)
+└── 📚 Documentation
+    ├── setup/              Setup & configuration guides
+    │   ├── QUICKSTART.md   (5-minute setup)
+    │   ├── SETUP.md        (Complete guide)
+    │   └── DEPENDENCIES.md (Dependency management)
     │
-    ├── interview/
-    │   └── INTERVIEW_GUIDE.md      (Q&A, stories, metrics)
+    ├── guides/             Technical guides
+    │   └── ALLURE.md       (Test reports & email)
     │
-    ├── resume/
-    │   └── RESUME_SUMMARY.md       (Ready-to-use bullets)
-    │
-    └── linkedin/
-        └── LINKEDIN_SUMMARY.md     (Post templates)
+    └── reference/          Reference materials
+        ├── CHANGELOG.md
+        └── DOCUMENTATION_CLEANUP_SUMMARY.md
 ```
 
 ## 📖 Documentation
@@ -122,16 +109,6 @@ HallucinationDetectionSystem/
 **Advanced Features:**
 - 📊 [Allure Reports & Email](docs/guides/ALLURE.md) - Test reports and notifications
 - 📝 [Changelog](docs/reference/CHANGELOG.md) - Version history
-
-### For Interviewers/Recruiters
-
-**Project Assessment:**
-- 📋 [Portfolio Assessment](career/PORTFOLIO_ASSESSMENT.md) - Is this industry-standard?
-- 🎯 [Interview Guide](career/interview/INTERVIEW_GUIDE.md) - Technical Q&A, metrics
-- 📄 [Resume Summary](career/resume/RESUME_SUMMARY.md) - Project bullets
-- 💼 [LinkedIn Summary](career/linkedin/LINKEDIN_SUMMARY.md) - Post templates
-
-> **Note:** Career materials are in `.gitignore` and remain local for personal use.
 
 ## 🛠️ GitHub Actions
 
