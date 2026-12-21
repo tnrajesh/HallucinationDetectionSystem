@@ -10,6 +10,7 @@ permissions:
   contents: write
   pages: write
   id-token: write
+  deployments: write
 
 jobs:
   detect-hallucinations:
@@ -115,13 +116,14 @@ jobs:
       
       - name: Deploy report to GitHub Pages
         if: always()
-        uses: peaceiris/actions-gh-pages@v4
+        uses: actions/upload-pages-artifact@v3
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_branch: gh-pages
-          publish_dir: allure-history
-          force_orphan: true
-          enable_jekyll: false
+          path: allure-history
+      
+      - name: Deploy to GitHub Pages
+        if: always()
+        uses: actions/deploy-pages@v4
+        id: deployment
       
       - name: Send email notification
         if: false  # Temporarily disabled
