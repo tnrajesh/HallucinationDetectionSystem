@@ -632,6 +632,11 @@ def main():
     if langfuse_host and not langfuse_host.startswith(("http://", "https://")):
         langfuse_host = f"https://{langfuse_host}"
     
+    # Debug: Print what we're using (remove after debugging)
+    print(f"🔍 DEBUG: Using LANGFUSE_HOST = '{langfuse_host}'")
+    print(f"🔍 DEBUG: LANGFUSE_PUBLIC_KEY set = {bool(os.getenv('LANGFUSE_PUBLIC_KEY'))}")
+    print(f"🔍 DEBUG: LANGFUSE_SECRET_KEY set = {bool(os.getenv('LANGFUSE_SECRET_KEY'))}")
+    
     langfuse = Langfuse(
         public_key=os.getenv("LANGFUSE_PUBLIC_KEY"),
         secret_key=os.getenv("LANGFUSE_SECRET_KEY"),
