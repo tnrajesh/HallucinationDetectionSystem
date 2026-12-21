@@ -124,7 +124,7 @@ jobs:
           enable_jekyll: false
       
       - name: Send email notification
-        if: always()
+        if: false  # Temporarily disabled
         uses: dawidd6/action-send-mail@v3
         with:
           server_address: smtp.gmail.com
