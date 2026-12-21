@@ -566,6 +566,9 @@ def fetch_traces_from_langfuse(langfuse: Langfuse, from_timestamp: datetime, lim
         if host and not host.startswith(("http://", "https://")):
             host = f"https://{host}"
         
+        # Update environment variable so it's consistent
+        os.environ["LANGFUSE_HOST"] = host
+        
         if not public_key or not secret_key:
             print("⚠️  Langfuse credentials not found in environment variables.")
             return []
@@ -628,9 +631,13 @@ def main():
     
     # Initialize
     # Ensure LANGFUSE_HOST has protocol prefix
+    # Note: Langfuse SDK reads LANGFUSE_HOST env var directly, so we need to fix it in the environment
     langfuse_host = os.getenv("LANGFUSE_HOST") or "https://cloud.langfuse.com"
     if langfuse_host and not langfuse_host.startswith(("http://", "https://")):
         langfuse_host = f"https://{langfuse_host}"
+    
+    # Set the corrected value back to environment so Langfuse SDK uses it
+    os.environ["LANGFUSE_HOST"] = langfuse_host
     
     # Debug: Print what we're using (remove after debugging)
     print(f"🔍 DEBUG: Using LANGFUSE_HOST = '{langfuse_host}'")
