@@ -720,10 +720,11 @@ def fetch_traces_from_langfuse(langfuse: Langfuse, from_timestamp: datetime, lim
         url = f"{host}/api/public/v2/observations"
         
         # Parameters - use fromStartTime as per v2 API
+        # IMPORTANT: Include 'io' field group to get input/output content!
         params = {
             "limit": limit,
             "fromStartTime": from_timestamp.strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z",
-            "fields": "core,basic,usage"
+            "fields": "core,basic,usage,io"  # Added 'io' to get input/output!
         }
         
         # Make authenticated request
