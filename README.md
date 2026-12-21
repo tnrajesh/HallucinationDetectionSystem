@@ -50,34 +50,27 @@ Runs daily at 9 AM UTC. Add these secrets:
 
 - Layer 3 semantic similarity is finicky (tweaking threshold)
 - LLM judge costs ~$0.02/trace (why it's optional)
-- **Multi-turn limitation**: Layer 1 checks if ANY tools were called in the entire conversation. If turn 1 uses tools but turn 2 hallucinates, Layer 1 won't flag it (but Layer 2 data matching will). Could be more precise by analyzing per-turn.
-- v2 API migration was painful (Langfuse deprecated v3 in Nov 2026)
+
+- Multi-turn traces work correctly (Layer 1 checks per-turn, Layers 2-5 check entire conversation)
 
 ## Troubleshooting
 
-### "Request URL is missing an 'http://' or 'https://' protocol"
+**"Request URL is missing an 'http://' or 'https://' protocol"**
 
-This happens when `LANGFUSE_HOST` environment variable is set without a protocol prefix. The script now automatically adds `https://` if missing, but you can also fix it by setting the full URL:
+The script automatically adds `https://` if missing. Set `LANGFUSE_HOST` as either:
+- `https://cloud.langfuse.com` ✓
+- `cloud.langfuse.com` ✓ (auto-fixed)
 
-```bash
-# In GitHub Secrets or .env
-LANGFUSE_HOST=https://cloud.langfuse.com  # ✓ Correct
-# or
-LANGFUSE_HOST=cloud.langfuse.com          # ✓ Also works now (auto-fixed)
-```
+**"Authentication error"**
 
-### "Authentication error: Langfuse client initialized without valid credentials"
-
-Make sure all three environment variables are set:
+Verify all three environment variables are set:
 - `LANGFUSE_PUBLIC_KEY`
 - `LANGFUSE_SECRET_KEY`
 - `LANGFUSE_HOST`
 
-### No traces found
+**No traces found?**
 
-- Check the `--hours` parameter (default: 24)
-- Verify traces exist in Langfuse dashboard
-- Ensure your agent is properly instrumented with Langfuse
+Extend the time window: `python hallucinationmonitor.py --hours 48`
 
 ## Why These Layers?
 
@@ -90,18 +83,24 @@ Cheap layers (1-3, 5) catch 90% of hallucinations. LLM judge is a tiebreaker.
 
 ## TODO
 
-- [ ] Add trace caching (processing same trace multiple times)
-- [ ] Support for conversation threads (not just single Q&A)
-- [ ] Better Layer 2 fuzzy number matching
 - [ ] Webhook notifications for CRITICAL hallucinations
 - [ ] Cost tracking dashboard
+- [ ] Better Layer 3 semantic similarity tuning
 
 ## Development
 
 ```bash
 pip install -r requirements-dev.txt
-pytest  # (tests coming soon)
+pytest test_*.py --alluredir=allure-results -v
 ```
+
+## Documentation
+
+- **[QUICKSTART.md](QUICKSTART.md)** - Get started in 5 minutes
+- **[SETUP.md](SETUP.md)** - Complete setup guide for local and GitHub Actions
+- **[ALLURE.md](ALLURE.md)** - Test reports and email notifications setup
+- **[DEPENDENCIES.md](DEPENDENCIES.md)** - Dependency management guide
+- **[CHANGELOG.md](CHANGELOG.md)** - Version history and changes
 
 Built for a production trading system. We catch ~5-10 hallucinations per day across 1000+ traces.
 

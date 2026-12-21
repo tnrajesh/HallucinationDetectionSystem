@@ -59,27 +59,37 @@ Go to your repository **Settings → Secrets and variables → Actions** and add
 
 - `LANGFUSE_PUBLIC_KEY`: Your Langfuse public key
 - `LANGFUSE_SECRET_KEY`: Your Langfuse secret key  
-- `LANGFUSE_HOST`: Your Langfuse host URL (e.g., `https://us.cloud.langfuse.com`)
+- `LANGFUSE_HOST`: Your Langfuse host URL (e.g., `https://cloud.langfuse.com` or just `cloud.langfuse.com`)
 - `OPENAI_API_KEY`: Your OpenAI API key (optional, only if using LLM judge)
+
+**For email notifications (optional):**
+- `EMAIL_USERNAME`: Gmail address for sending emails
+- `EMAIL_PASSWORD`: Gmail app password (not regular password)
+- `EMAIL_TO`: Comma-separated recipient emails
+
+See [ALLURE.md](ALLURE.md) for complete email setup instructions.
 
 ### 2. GitHub Actions Workflow
 
-The workflow is already configured in `.github/workflows/hallucination-detection.yml`.
+The workflow is configured in `.github/workflows/hallucination-detection.yml`.
 
 It will:
 - Run **daily at 9 AM UTC** (cron schedule)
 - Analyze traces from the last **24 hours**
+- Run all tests with pytest and generate Allure reports
+- Deploy reports to GitHub Pages
+- Send email notifications with test results
 - Can be triggered manually from the Actions tab
-- Run on every push to `main` branch
-- Install dependencies from `requirements.txt` automatically
 
 **Benefits of using `requirements.txt` in GitHub Actions:**
 - ✅ Single source of truth for dependencies
-- ✅ Version pinning ensures reproducible builds
-- ✅ Easy to update versions in one place
+- ✅ Version compatibility ensured
 - ✅ Consistent between local and CI/CD environments
 
-**Note:** `python-dotenv` is NOT required in CI/CD - environment variables are set directly by GitHub Actions.
+**Testing:**
+- All tests run automatically via pytest
+- Allure reports generated and deployed to GitHub Pages
+- Email notifications sent to stakeholders
 
 #### Customize the Schedule
 
@@ -136,7 +146,7 @@ This means:
 
 ## Troubleshooting
 
-### "Authentication error: Langfuse client initialized without public_key"
+### "Authentication error"
 
 **Solution**: Make sure your environment variables are set correctly.
 
@@ -150,9 +160,9 @@ cat .env
 - Verify secrets are added in repository settings
 - Check the workflow logs to see if secrets are being passed
 
-### "Error fetching traces: 410"
+### "Error fetching traces"
 
-**Solution**: The Langfuse v3 traces API was deprecated. This script uses the v2 observations API automatically.
+**Solution**: Check your credentials and ensure traces exist in your Langfuse project.
 
 ### "No traces to analyze"
 

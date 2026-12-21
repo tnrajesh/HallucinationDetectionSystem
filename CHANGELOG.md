@@ -1,44 +1,37 @@
 # Changelog
 
-## [Unreleased]
-
-### Fixed
-- **GitHub Actions Protocol Error**: Fixed `httpx.UnsupportedProtocol` error in GitHub Actions workflow when `LANGFUSE_HOST` environment variable is set without `http://` or `https://` protocol prefix.
-  - Added automatic protocol prefix handling in both `main()` and `fetch_traces_from_langfuse()` functions
-  - Now accepts both `cloud.langfuse.com` and `https://cloud.langfuse.com` formats
-  - Prevents the error: "Request URL is missing an 'http://' or 'https://' protocol"
-  
-- **Missing Tool Detection**: Fixed critical bug where the hallucination detector only recognized 5 out of 11+ possible tools
-  - Added all agent tools to detection: `backtest`, `screen`, `forex`, `options`, `futures`, `ensemble`, `general`
-  - Now detects both simple tool names (`backtest`) and prefixed variants (`tool:backtest`)
-  - Changed detection logic to also check TOOL type observations (not just SPAN)
-  - **Impact**: Previously, traces using tools like `backtest` would be incorrectly flagged as "no tools called" causing false positive hallucination alerts
+## [2.0.0] - 2024-12-15
 
 ### Added
-- Test script (`test_langfuse_host_fix.py`) to verify protocol prefix handling
-- Troubleshooting section in README.md with common issues and solutions
-- Comprehensive tool name matching that handles module-prefixed tool names
+- **Allure Test Reports**: Professional HTML reports with charts, trends, and analytics
+- **Email Notifications**: Automated stakeholder notifications after each test run
+- **GitHub Pages Deployment**: Reports automatically published to permanent URLs
+- **Historical Tracking**: Trend analysis across last 20 test runs
+- **Comprehensive Test Suite**: Layer-specific tests with pytest markers
+- **Multi-turn Trace Support**: Proper handling of conversational traces
+
+### Fixed
+- **GitHub Actions Protocol Error**: Fixed `httpx.UnsupportedProtocol` error
+  - Added automatic protocol prefix handling (`https://`)
+  - Accepts both `cloud.langfuse.com` and `https://cloud.langfuse.com`
+  
+- **Tool Detection Coverage**: Fixed missing tool detection
+  - Added all 11+ agent tools (`backtest`, `screen`, `forex`, `options`, `futures`, `ensemble`, `general`)
+  - Handles both simple (`backtest`) and prefixed (`tool:backtest`) variants
+  - Checks both SPAN and TOOL type observations
+  
+- **Layer 2 Data Matching**: Enhanced number extraction and validation
+  - 8 extraction patterns for financial data
+  - Fuzzy matching with 1% tolerance
+  - Significance filtering to avoid false positives
 
 ### Changed
-- Updated README.md to clarify `LANGFUSE_HOST` environment variable format requirements
-- Improved inline documentation for host URL handling
+- **GitHub Workflow**: Renamed to `hallucination-detection.yml` (from `hallucination-monitor.yml`)
+- **Documentation**: Consolidated into focused guides (README.md, SETUP.md, ALLURE.md)
+- **Dependencies**: Added development tools (pytest, allure-pytest, coverage)
 
-## Technical Details
+---
 
-The issue occurred because:
-1. The Langfuse SDK and httpx library require fully qualified URLs with protocol prefixes
-2. GitHub Secrets might be set as bare domain names without `https://`
-3. The code was passing the host value directly without validation
+## [1.0.0] - Initial Release
 
-The fix:
-```python
-# Before
-host = os.getenv("LANGFUSE_HOST", "https://cloud.langfuse.com")
 
-# After
-langfuse_host = os.getenv("LANGFUSE_HOST", "https://cloud.langfuse.com")
-if langfuse_host and not langfuse_host.startswith(("http://", "https://")):
-    langfuse_host = f"https://{langfuse_host}"
-```
-
-This ensures backward compatibility while preventing the protocol error.

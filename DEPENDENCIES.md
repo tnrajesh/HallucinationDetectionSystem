@@ -32,6 +32,7 @@ pip install -r requirements.txt
 -r requirements.txt  # Include all production dependencies
 pytest>=7.0.0        # Testing framework
 pytest-cov>=4.0.0    # Code coverage
+allure-pytest>=2.13.0 # Allure test reporting
 black>=23.0.0        # Code formatter
 flake8>=6.0.0        # Linter
 mypy>=1.0.0          # Type checker
@@ -86,11 +87,16 @@ pip install -r requirements-dev.txt
 
 **pytest** (>= 7.0.0)
 - Purpose: Run unit tests
-- Usage: `pytest`
+- Usage: `pytest test_*.py --alluredir=allure-results -v`
 
 **pytest-cov** (>= 4.0.0)
 - Purpose: Measure code coverage
 - Usage: `pytest --cov=hallucinationmonitor`
+
+**allure-pytest** (>= 2.13.0)
+- Purpose: Generate Allure test reports
+- Usage: `pytest --alluredir=allure-results`
+- View: `allure serve allure-results`
 
 **black** (>= 23.0.0)
 - Purpose: Format Python code

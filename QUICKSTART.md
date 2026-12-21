@@ -13,8 +13,8 @@
    ```bash
    LANGFUSE_PUBLIC_KEY=pk-lf-your-key
    LANGFUSE_SECRET_KEY=sk-lf-your-key
-   LANGFUSE_HOST=https://us.cloud.langfuse.com
-   OPENAI_API_KEY=sk-your-openai-key  # Optional
+   LANGFUSE_HOST=https://cloud.langfuse.com  # or just cloud.langfuse.com
+   OPENAI_API_KEY=sk-your-openai-key  # Optional, for LLM judge
    ```
 
 3. **Run:**
@@ -29,10 +29,13 @@
    - `LANGFUSE_SECRET_KEY`
    - `LANGFUSE_HOST`
    - `OPENAI_API_KEY` (optional)
+   - `EMAIL_USERNAME`, `EMAIL_PASSWORD`, `EMAIL_TO` (optional, for notifications)
 
-2. **Push workflow** (already in `.github/workflows/`)
+2. **Enable GitHub Pages** (Settings → Pages → Source: gh-pages branch)
 
-3. **Done!** Runs daily at 9 AM UTC
+3. **Run workflow** (Actions → Hallucination Detection → Run workflow)
+
+4. **Done!** Runs daily at 9 AM UTC, sends email reports
 
 ---
 
@@ -76,10 +79,10 @@ Edit `.github/workflows/hallucination-detection.yml`:
 
 ```yaml
 schedule:
-  - cron: '0 9 * * *'   # Daily at 9 AM UTC
-  # - cron: '0 0 * * *'   # Daily at midnight
-  # - cron: '0 */12 * * *'  # Every 12 hours
-  # - cron: '0 9 * * 1'   # Weekly on Mondays
+  - cron: '0 9 * * *'      # Daily at 9 AM UTC (default)
+  # - cron: '0 0 * * *'    # Daily at midnight
+  # - cron: '0 */12 * * *' # Every 12 hours
+  # - cron: '0 9 * * 1'    # Weekly on Mondays
 ```
 
 ### Adjust Detection Thresholds
@@ -128,13 +131,14 @@ Severity Breakdown:
 |-------|----------|
 | "Authentication error" | Check `.env` file or GitHub Secrets |
 | "No traces to analyze" | Extend time window: `--hours 48` |
-| "Error fetching traces: 410" | Script already uses v2 API, check credentials |
+| Email not received | Check spam folder, verify Gmail app password |
 | Slow execution | Disable LLM judge (remove `--enable-llm-judge`) |
 
 ---
 
 ## 📚 More Info
 
-- **Full setup guide**: See `SETUP.md`
-- **Change log**: See `CHANGELOG.md`
-- **Report issues**: GitHub Issues tab
+- **Full setup guide**: See [SETUP.md](SETUP.md)
+- **Allure reports & email**: See [ALLURE.md](ALLURE.md)
+- **Dependencies**: See [DEPENDENCIES.md](DEPENDENCIES.md)
+- **Change log**: See [CHANGELOG.md](CHANGELOG.md)
