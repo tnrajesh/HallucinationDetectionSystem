@@ -46,5 +46,14 @@ Thumbs.db
 # Logs
 *.log
 
-INTERVIEW_TIPS.md
-MULTI_TURN_ANALYS.md
+# Allure Reports
+allure-results/
+allure-history/
+allure-report/
+
+# Interview/Career Documents (local only, not for GitHub)
+INTERVIEW_GUIDE.md
+RESUME_SUMMARY.md
+LINKEDIN_SUMMARY.md
+interview/
+career/
