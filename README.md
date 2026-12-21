@@ -10,7 +10,7 @@
 
 ## 🎯 The Problem
 
-Our Langfuse-instrumented financial agent was giving confident answers like **"AAPL is trading at $175.50"** without calling any price APIs. It was **hallucinating from training data**. This system detects that before it reaches users.
+Our Langfuse-instrumented financial agent was giving confident answers like **"AAPL is trading at $175.50"** without calling any price APIs. It was **hallucinating from training data**. 
 
 ## 📊 Results
 
